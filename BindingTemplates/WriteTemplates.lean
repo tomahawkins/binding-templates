@@ -7,12 +7,24 @@ inductive Binding where
   | toe
   | heel
 
-def createDir (d : System.FilePath) : IO Unit := do
-  let dirExists ← System.FilePath.isDir d
-  if dirExists then
+def createDir' (dir : System.FilePath) : IO Unit := do
+  if <- System.FilePath.isDir dir then
     pure ()
   else
-    IO.FS.createDir d
+    IO.FS.createDir dir
+
+def createDir (company product : String) (bsl : Option Nat) : IO System.FilePath := do
+  let generatedTemplates := "generated-templates"
+  let company := s!"{generatedTemplates}/{company}"
+  createDir' generatedTemplates
+  createDir' company
+  match bsl with
+    | none => return s!"{company}/{product}"
+    | some bsl => do
+      let dir := s!"{company}/{product}"
+      let file := s!"{dir}/{product}-{bsl}"
+      createDir' dir
+      return file
 
 def drawHoles (h : Holes) : Drawing :=
   match h with
@@ -90,65 +102,49 @@ def drawTemplateRegularHeel (desc : String) (holes : List Holes) (bsl : Option N
     | some bsl => translate (0, - bsl.toFloat / 2) (bootLine Binding.heel ++ concatMap drawHoles holes)
   )
 
-def coordinatesSvg (d : Drawing) : Drawing :=
-  translate (Page.width / 2, Page.height / 2) (scale (1, -1) d)
+def drawTemplateRegular (t : Template) (toeHoles heelHoles : List Holes) (bsl : Nat) : IO Unit := do
+  IO.println s!"Writing template for {t.company} {t.product} with {bsl} BSL..."
+  let file <- createDir t.company t.product (some bsl)
+  pdf file [
+    drawTemplateRegularToe t.description toeHoles (Option.some bsl),
+    drawTemplateRegularHeel t.description heelHoles (Option.some bsl),
+  ]
 
-def writeTemplateRegular (company name desc : String) (toeHoles heelHoles : List Holes) (bsl : Nat) : IO Unit := do
-  IO.println ("  Writing " ++ company ++ " " ++ desc ++ " " ++ toString bsl ++ "...")
-  let d1 := "generated-templates"
-  let d2 := d1 ++ "/" ++ company
-  let d3 := d2 ++ "/" ++ name
-  let f := d3 ++ "/" ++ name ++ "-" ++ toString bsl
-  createDir d1
-  createDir d2
-  createDir d3
-  pdf f
-    [ coordinatesSvg (drawTemplateRegularToe  desc toeHoles (Option.some bsl)),
-      coordinatesSvg (drawTemplateRegularHeel desc heelHoles (Option.some bsl)),
-    ]
-
-def writeTemplateCustom (company name desc : String) (holes : Float → List Holes) (bsl : Nat) : IO Unit := do
-  IO.println ("  Writing " ++ company ++ " " ++ desc ++ " " ++ toString bsl ++ "...")
-  let d1 := "generated-templates"
-  let d2 := d1 ++ "/" ++ company
-  let d3 := d2 ++ "/" ++ name
-  let f := d3 ++ "/" ++ name ++ "-" ++ toString bsl
-  createDir d1
-  createDir d2
-  createDir d3
+def drawTemplateCustom (t : Template) (holes : Float → List Holes) (bsl : Nat) : IO Unit := do
+  IO.println s!"Writing template for {t.company} {t.product} with {bsl} BSL..."
   let (frontHoles, backHoles) := partitionHoles (holes bsl.toFloat)
   let frontHolesShifted := frontHoles.map (shiftHoles (- bsl.toFloat / 2))
   let backHolesShifted := backHoles.map (shiftHoles (bsl.toFloat / 2))
-  pdf f
-    [ coordinatesSvg (drawTemplateRegularToe  desc frontHolesShifted (Option.some bsl)),
-      coordinatesSvg (drawTemplateRegularHeel desc backHolesShifted (Option.some bsl)),
-    ]
+  let file <- createDir t.company t.product (some bsl)
+  pdf file [
+    drawTemplateRegularToe t.description frontHolesShifted (Option.some bsl),
+    drawTemplateRegularHeel t.description backHolesShifted (Option.some bsl),
+  ]
 
-def writeTemplatePlate (company name desc : String) (holes : List Holes) : IO Unit := do
-  IO.println ("  Writing " ++ company ++ " " ++ desc ++ " " ++ "...")
-  let d1 := "generated-templates"
-  let d2 := d1 ++ "/" ++ company
-  let f := d2 ++ "/" ++ name
-  createDir d1
-  createDir d2
+def drawTemplatePlate (t : Template) (holes : List Holes) : IO Unit := do
+  IO.println s!"Writing template for {t.company} {t.product}..."
   let (frontHoles, backHoles) := partitionHoles holes
-  pdf f
-    [ coordinatesSvg (drawTemplateRegularToe desc frontHoles Option.none),
-      coordinatesSvg (drawTemplateRegularHeel desc backHoles Option.none)
-    ]
+  let file <- createDir t.company t.product .none
+  pdf file [
+    drawTemplateRegularToe t.description frontHoles .none,
+    drawTemplateRegularHeel t.description backHoles .none,
+  ]
 
 def bslRange : List Nat :=
   List.range' 240 (350 - 240 + 1) 1
 
-def writeTemplate (t : Template) : IO Unit :=
+def drawTemplate (t : Template) : IO Unit :=
   match t.template with
   | TemplateType.regular toe heel => do
-      let _ ← bslRange.mapM (writeTemplateRegular t.company t.file t.description toe heel)
+      let _ <- bslRange.mapM (drawTemplateRegular t toe heel)
   | TemplateType.custom f => do
-      let _ ← bslRange.mapM (writeTemplateCustom t.company t.file t.description f)
-  | TemplateType.plate holes => writeTemplatePlate t.company t.file t.description holes
+      let _ <- bslRange.mapM (drawTemplateCustom t f)
+  | TemplateType.plate holes =>
+      drawTemplatePlate t holes
+
+def coordinatesSvg (d : Drawing) : Drawing :=
+  translate (Page.width / 2, Page.height / 2) (scale (1, -1) d)
 
 def writeTemplates : IO Unit := do
   IO.println "Writing templates..."
-  let _ ← templates.mapM writeTemplate
-  pure ()
+  let _ <- templates.mapM drawTemplate

@@ -85,36 +85,48 @@ def svg (d : Drawing) : String :=
   )
 
 -- Use Inkscape to convert svg to pdf.
-def pdfPage (file : System.FilePath) (d : Drawing × Nat) : IO Unit := do
-  let (d, n) := d
-  let svgName := toString file ++ "-" ++ toString n ++ ".svg"
-  let pdfName := toString file ++ "-" ++ toString n ++ ".pdf"
-  IO.FS.writeFile svgName (svg d)
+def pdfPage (svgFile pdfFile : System.FilePath) (drawing : Drawing) : IO Unit := do
+  IO.FS.writeFile svgFile (svg drawing)
   let _ ← IO.Process.output
     { cmd := "rsvg-convert",
-      args := #["--format", "pdf1.7", "--output", pdfName, svgName],
+      args := #["--format", "pdf1.7", "--output", pdfFile.toString, svgFile.toString],
       cwd := none,
       env := #[],
       inheritEnv := true,
       setsid := false,
     }
-  IO.FS.removeFile svgName
 
 -- Combine multiple PDF pages into a single PDF.
-def pdfUnite (file : System.FilePath) (n : Nat) : IO Unit := do
-  let pages : List String := (List.range n).map (λ n => toString file ++ "-" ++ toString n ++ ".pdf")
+def pdfUnite (src1 src2 dest : System.FilePath) : IO Unit := do
   let _ ← IO.Process.output
     { cmd := "pdfunite",
-      args := List.toArray (pages ++ [toString file ++ ".pdf"]),
+      args := ((src1 :: src2 :: dest :: []).map toString).toArray,
       cwd := none,
       env := #[],
       inheritEnv := true,
       setsid := false,
     }
-  let _ ← pages.mapM (λ f => IO.FS.removeFile (System.FilePath.mk f))
+
+def pdfs (pdf pdfTmp svgNext pdfNext : System.FilePath) (total : Nat) (current : Nat) (drawings : List Drawing) : IO Unit := do
+  match drawings with
+  | [] => pure ()
+  | nextDrawing :: rest =>
+    pdfPage svgNext pdfNext nextDrawing
+    pdfUnite pdf pdfNext pdfTmp
+    IO.FS.rename pdfTmp pdf
+    pdfs pdf pdfTmp svgNext pdfNext total (current + 1) rest
 
 -- Convert a list of drawings to a PDF file.
 def pdf (file : System.FilePath) (drawings : List Drawing) : IO Unit := do
-  let n := drawings.length
-  let _ ← (drawings.zip (List.range n)).mapM (pdfPage file)
-  pdfUnite file n
+  let pdf := file.toString ++ ".pdf"
+  let pdfTmp := file.toString ++ "-tmp.pdf"
+  let svgNext := file.toString ++ "-next.svg"
+  let pdfNext := file.toString ++ "-next.pdf"
+  let total := drawings.length
+  match drawings with
+  | [] => pure ()
+  | firstDrawing :: rest => do
+    pdfPage svgNext pdf firstDrawing
+    pdfs pdf pdfTmp svgNext pdfNext total 2 rest
+  IO.FS.removeFile svgNext
+  IO.FS.removeFile pdfNext

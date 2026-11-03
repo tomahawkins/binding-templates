@@ -30,7 +30,7 @@ inductive TemplateType where
 
 structure Template where
   company : String
-  file : String
+  product : String
   description : String
   template : TemplateType
 
@@ -41,7 +41,7 @@ namespace Atomic
 
   def icon : Template :=
     { company := "Atomic",
-      file := "Icon",
+      product := "Icon",
       description := "Icon Plate",
       template := TemplateType.plate
         [ pair 35 100,
@@ -62,28 +62,28 @@ namespace Look
 
   def pivot : Template :=
     { company := "Look",
-      file := "Pivot",
+      product := "Pivot",
       description := "Pivot",
       template := TemplateType.regular toe [pair 21 82, pair 29 (82 - 32)]
     }
 
   def spx : Template :=
     { company := "Look",
-      file := "SPX",
+      product := "SPX",
       description := "SPX",
       template := TemplateType.regular toe [pair 42 26, pair 42 (26 - 105)]
     }
 
   def rockerace : Template :=
     { company := "Look",
-      file := "Rockerace",
+      product := "Rockerace",
       description := "Rockerace",
       template := TemplateType.regular toe [pair 42 59, pair 42 (59 - 39)]
     }
 
   def r22 : Template :=
     { company := "Look",
-      file := "R22",
+      product := "R22",
       description := "R22 Plate",
       template := TemplateType.plate
         [ pair 12 164,
@@ -102,7 +102,7 @@ namespace Salomon
 
   def striveDemo : Template :=
     { company := "Salomon",
-      file := "StriveDemo",
+      product := "StriveDemo",
       description := "Strive Demo",
       template :=
         let toeLength := 75
@@ -120,7 +120,7 @@ namespace Salomon
 
   def shift : Template :=
     { company := "Salomon",
-      file := "Shift",
+      product := "Shift",
       description := "Shift",
       template := TemplateType.regular
         [center (-20 + 65), pair 30 (-20 - 70)]
@@ -132,7 +132,7 @@ namespace Salomon
 
   def sth2 : Template :=
     { company := "Salomon",
-      file := "STH2",
+      product := "STH2",
       description := "STH2",
       template := TemplateType.regular [pair 42 (-15 + 30), pair 40 (-15)] sth2Heel
     }
@@ -142,14 +142,14 @@ namespace Salomon
 
   def warden11 : Template :=
     { company := "Salomon",
-      file := "Warden-11",
+      product := "Warden-11",
       description := "Warden 11, Strive 12/14",
       template := TemplateType.regular wardenToe [pair 30 28, pair 30 (28 - 80)]
     }
 
   def warden13 : Template :=
     { company := "Salomon",
-      file := "Warden-13",
+      product := "Warden-13",
       description := "Warden 13, Strive 16",
       template := TemplateType.regular wardenToe sth2Heel
     }
@@ -163,7 +163,7 @@ namespace Tyrolia
 
   def powerRail : Template :=
     { company := "Tyrolia",
-      file := "PowerRail",
+      product := "PowerRail",
       description := "PowerRail (PR)",
       template := TemplateType.plate
         [ pair 30 200,
@@ -178,28 +178,28 @@ namespace Tyrolia
 
   def superLiteRailXs : Template :=
     { company := "Tyrolia",
-      file := "SuperLiteRailXS",
+      product := "SuperLiteRailXS",
       description := "SuperLiteRail XS (SLR)",
       template := superLiteRail 82 102
     }
 
   def superLiteRailXm : Template :=
     { company := "Tyrolia",
-      file := "SuperLiteRailXM",
+      product := "SuperLiteRailXM",
       description := "SuperLiteRail XM (SLR)",
       template := superLiteRail 98 118
     }
 
   def superLiteRailXl : Template :=
     { company := "Tyrolia",
-      file := "SuperLiteRailXL",
+      product := "SuperLiteRailXL",
       description := "SuperLiteRail XL (SLR)",
       template := superLiteRail 110 130
     }
 
   def attackDemo : Template :=
     { company := "Tyrolia",
-      file := "AttackDemo",
+      product := "AttackDemo",
       description := "Attack Demo",
       template := TemplateType.plate
         [ pair 34 190,
@@ -211,7 +211,7 @@ namespace Tyrolia
 
   def tyrolia : Template :=
     { company := "Tyrolia",
-      file := "Common",
+      product := "Common",
       description := "Tyrolia Common",
       template := TemplateType.regular [pair 40 (-15 + 55), pair 40 (-15)] [pair 20 17, pair 43.25 (17 - 95)]
     }
@@ -227,7 +227,7 @@ namespace Tyrolia
 
   def freeflex : Template :=
     { company := "Tyrolia",
-      file := "FreeFlexST",
+      product := "FreeFlexST",
       description := "FreeFlex ST",
       template := TemplateType.custom (λ bsl =>
         let innerToeHoles := -15
@@ -244,7 +244,7 @@ namespace Tyrolia
 
   def rpWcr14 : Template :=
     { company := "Tyrolia",
-      file := "RpWcr14",
+      product := "RpWcr14",
       description := "RP WCR 14",
       template := TemplateType.plate
         [ pair 38.25 (144 + 16),
@@ -291,7 +291,7 @@ namespace Marker
 
   def royal : Template :=
     { company := "Marker",
-      file := "Royal",
+      product := "Royal",
       description := "Royal (Jester, Griffon, etc)",
       template := TemplateType.regular royalToe [pair 32 25, pair 32 (25 - 80)]
     }
@@ -301,7 +301,7 @@ namespace Marker
 
   def xcomp : Template :=
     { company := "Marker",
-      file := "XComp",
+      product := "XComp",
       description := "XComp",
       template := TemplateType.regular
         [pair 36 (-12), center (-12 - 55)]
@@ -310,14 +310,14 @@ namespace Marker
 
   def xcell : Template :=
     { company := "Marker",
-      file := "XCell",
+      product := "XCell",
       description := "XCell",
       template := TemplateType.regular royalToe xcompHeel
     }
 
   def pistonPlate : Template :=
     { company := "Marker",
-      file := "PistonPlate",
+      product := "PistonPlate",
       description := "Piston Plate",
       template := TemplateType.plate
         [ pair 36 (122 + 66),
@@ -331,7 +331,7 @@ namespace Marker
 
   def fdt : Template :=
     { company := "Marker",
-      file := "FdtPlate",
+      product := "FdtPlate",
       description := "FDT Plate",
       template :=
         let pair' p := pair 36 p
@@ -351,7 +351,7 @@ namespace Bishop
 
   def bmfNtn : Template :=
     { company := "Bishop",
-      file := "BMF-NTN",
+      product := "BMF-NTN",
       description := "BMF NTN",
       template := TemplateType.custom (λ bsl => List.map (shiftHoles (bsl / 2))
         [ pair 38 (-25),
