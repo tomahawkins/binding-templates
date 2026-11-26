@@ -102,12 +102,15 @@ def drawTemplateRegularHeel (desc : String) (holes : List Holes) (bsl : Option N
     | some bsl => translate (0, - bsl.toFloat / 2) (bootLine Binding.heel ++ concatMap drawHoles holes)
   )
 
+def coordinatesSvg (d : Drawing) : Drawing :=
+  translate (Page.width / 2, Page.height / 2) (scale (1, -1) d)
+
 def drawTemplateRegular (t : Template) (toeHoles heelHoles : List Holes) (bsl : Nat) : IO Unit := do
   IO.println s!"Writing template for {t.company} {t.product} with {bsl} BSL..."
   let file <- createDir t.company t.product (some bsl)
   pdf file [
-    drawTemplateRegularToe t.description toeHoles (Option.some bsl),
-    drawTemplateRegularHeel t.description heelHoles (Option.some bsl),
+    (coordinatesSvg (drawTemplateRegularToe t.description toeHoles (Option.some bsl))),
+    (coordinatesSvg (drawTemplateRegularHeel t.description heelHoles (Option.some bsl))),
   ]
 
 def drawTemplateCustom (t : Template) (holes : Float → List Holes) (bsl : Nat) : IO Unit := do
@@ -117,8 +120,8 @@ def drawTemplateCustom (t : Template) (holes : Float → List Holes) (bsl : Nat)
   let backHolesShifted := backHoles.map (shiftHoles (bsl.toFloat / 2))
   let file <- createDir t.company t.product (some bsl)
   pdf file [
-    drawTemplateRegularToe t.description frontHolesShifted (Option.some bsl),
-    drawTemplateRegularHeel t.description backHolesShifted (Option.some bsl),
+    (coordinatesSvg (drawTemplateRegularToe t.description frontHolesShifted (Option.some bsl))),
+    (coordinatesSvg (drawTemplateRegularHeel t.description backHolesShifted (Option.some bsl))),
   ]
 
 def drawTemplatePlate (t : Template) (holes : List Holes) : IO Unit := do
@@ -126,8 +129,8 @@ def drawTemplatePlate (t : Template) (holes : List Holes) : IO Unit := do
   let (frontHoles, backHoles) := partitionHoles holes
   let file <- createDir t.company t.product .none
   pdf file [
-    drawTemplateRegularToe t.description frontHoles .none,
-    drawTemplateRegularHeel t.description backHoles .none,
+    coordinatesSvg (drawTemplateRegularToe t.description frontHoles .none),
+    coordinatesSvg (drawTemplateRegularHeel t.description backHoles .none),
   ]
 
 def bslRange : List Nat :=
@@ -141,9 +144,6 @@ def drawTemplate (t : Template) : IO Unit :=
       let _ <- bslRange.mapM (drawTemplateCustom t f)
   | TemplateType.plate holes =>
       drawTemplatePlate t holes
-
-def coordinatesSvg (d : Drawing) : Drawing :=
-  translate (Page.width / 2, Page.height / 2) (scale (1, -1) d)
 
 def writeTemplates : IO Unit := do
   IO.println "Writing templates..."
