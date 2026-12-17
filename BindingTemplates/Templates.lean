@@ -213,7 +213,7 @@ namespace Tyrolia
     { company := "Tyrolia",
       product := "Common",
       description := "Tyrolia Common",
-      template := TemplateType.regular [pair 40 (-15 + 55), pair 40 (-15)] [pair 20 17, pair 43.25 (17 - 95)]
+      template := TemplateType.regular [pair 40 (-15 + 55), pair 40 (-15)] [pair 20 17, pair 42.5 (17 - 95)]
     }
 
   def freeflexFind (bsl : Float) (diffSofar : Float) (optSofar : Float) (rest : List Float) : Float :=
@@ -238,7 +238,7 @@ namespace Tyrolia
           [ pair 40 (innerToeHoles + 55),
             pair 40 innerToeHoles,
             pair 20 innerHeelHoles,
-            pair 43.25 (innerHeelHoles - 95)
+            pair 42.5 (innerHeelHoles - 95)
           ])
     }
 
